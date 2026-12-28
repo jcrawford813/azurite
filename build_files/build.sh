@@ -4,62 +4,33 @@ set -ouex pipefail
 
 ### Remove Packages
 dnf remove -y \
-    firefox \
-    firefox-langpacks \
     plasma-discover-rpm-ostree \
     toolbox \
     plasma-discover
 
 dnf update -y
 
-### Add VPN Repo
-dnf config-manager addrepo --from-repofile=https://repository.mullvad.net/rpm/stable/mullvad.repo
-
-### Setup a way to install this since Fedora atomic mounts the local /var and overwrites anything not layered locally.
-rm /opt
-ln -s /usr/bin /opt
-
-dnf install -y mullvad-vpn
-
-### Reset the opt link.
-rm /opt
-ln -s /var/opt /opt
-
-
 ## Add RPM Fusion Repositories and working media/libheif codecs
-##dnf install -y \
-##    https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm 
+dnf install -y \
+    https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm 
 
-##dnf install -y libheif-freeworld
+### Add Codecs and HW Acceleration
+sudo dnf swap ffmpeg-free ffmpeg --allowerasing -y
+sudo dnf install @multimedia --setopt="install_weak_deps=False" --exclude=PackageKit-gstreamer-plugin -y
 
-## Add Klassy Theme
-dnf config-manager addrepo --from-repofile=https://download.opensuse.org/repositories/home:paulmcauley/Fedora_44/home:paulmcauley.repo -y
-dnf install klassy -y
+sudo dnf install mesa-va-drivers-freeworld -y
+sudo dnf swap mesa-vulkan-drivers{,-freeworld} -y
 
-## Install Firefox PWA
-tee /etc/yum.repos.d/firefoxpwa.repo > /dev/null <<EOF
-[firefoxpwa]
-name=FirefoxPWA
-metadata_expire=7d
-baseurl=https://packagecloud.io/filips/FirefoxPWA/rpm_any/rpm_any/\$basearch
-gpgkey=https://packagecloud.io/filips/FirefoxPWA/gpgkey
-       https://packagecloud.io/filips/FirefoxPWA/gpgkey/filips-FirefoxPWA-912AD9BE47FEB404.pub.gpg
-repo_gpgcheck=1
-gpgcheck=1
-enabled=1
-EOF
-
-dnf -q makecache -y --disablerepo="*" --enablerepo="firefoxpwa"
-dnf install firefoxpwa -y
-
+dnf install -y libheif-freeworld
 
 ### Install packages (Distrobox, Fish, Backup Solution)
 dnf install distrobox ksshaskpass fish borgbackup solaar fluidsynth lm_sensors podman-compose -y
+
+### Install KDE Apps
+dnf install -y kmail merkuro kdrc krita digikam elisa-player kcalc kontact
 
 ### Install Virtualization
 dnf install virt-install libvirt-daemon-kvm libvirt-daemon-config-network qemu-kvm swtpm -y
 
 ## Enable workaround for qemu/kwm swtpm issue
 systemctl enable swtpm-workaround
-systemctl enable mullvad-daemon
-systemctl enable mullvad-early-boot-blocking
