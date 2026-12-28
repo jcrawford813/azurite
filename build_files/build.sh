@@ -27,7 +27,7 @@ dnf install -y libheif-freeworld
 dnf install distrobox ksshaskpass fish borgbackup solaar fluidsynth lm_sensors podman-compose -y
 
 ### Install KDE Apps
-dnf install -y kmail merkuro kdrc krita digikam elisa-player kcalc kontact
+dnf install -y kmail merkuro krdc krita digikam elisa-player kcalc kontact
 
 ### Install Virtualization
 dnf install virt-install libvirt-daemon-kvm libvirt-daemon-config-network qemu-kvm swtpm -y
