@@ -27,10 +27,11 @@ dnf install -y libheif-freeworld
 dnf install distrobox ksshaskpass fish borgbackup solaar fluidsynth lm_sensors podman-compose -y
 
 ### Install KDE Apps
-dnf install -y kmail merkuro krdc krita digikam elisa-player kcalc kontact
+dnf install -y kmail merkuro krdc krita digikam elisa-player kcalc gwenview okular qbittorrent k3b kamoso skanpage
 
 ### Install Virtualization
 dnf install virt-install libvirt-daemon-kvm libvirt-daemon-config-network qemu-kvm swtpm -y
 
 ## Enable workaround for qemu/kwm swtpm issue
 systemctl enable swtpm-workaround
+systemctl mask iscsi.service
